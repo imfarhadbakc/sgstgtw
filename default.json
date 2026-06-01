@@ -1,0 +1,28 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Capabilities for the Codeisa main window",
+  "windows": ["main", "splash"],
+  "permissions": [
+    "core:default",
+    "core:event:default",
+    "core:window:default",
+    "core:window:allow-show",
+    "core:window:allow-hide",
+    "core:window:allow-close",
+    "core:window:allow-set-focus",
+    "core:window:allow-minimize",
+    "core:window:allow-unminimize",
+    "core:webview:default",
+    "core:app:default",
+    "notification:default",
+    "shell:allow-open",
+    "fs:default",
+    "http:default",
+    "dialog:default",
+    "os:default",
+    "process:default",
+    "autostart:default",
+    "updater:default"
+  ]
+}

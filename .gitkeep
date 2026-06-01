@@ -1,0 +1,3 @@
+# This folder is reserved for bundled resources (binaries, data files, etc.).
+# Add files here and re-enable `"resources": ["resources/*"]` in tauri.conf.json
+# under the `bundle` section to ship them inside the installer.

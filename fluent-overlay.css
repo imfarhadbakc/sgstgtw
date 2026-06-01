@@ -1,0 +1,80 @@
+/* ============================================================================
+ * Codeisa — Fluent / Windows 11 visual overlay
+ * Non-destructive: only enhances existing classes without changing layout.
+ * ============================================================================ */
+:root {
+  --codeisa-bg-acrylic: rgba(20, 22, 48, 0.72);
+  --codeisa-card-bg: rgba(255, 255, 255, 0.04);
+  --codeisa-card-border: rgba(255, 255, 255, 0.08);
+  --codeisa-card-border-hover: rgba(255, 255, 255, 0.18);
+  --codeisa-accent: #4f8cff;
+  --codeisa-accent-2: #8b5cf6;
+  --codeisa-shadow-soft: 0 6px 18px rgba(0, 0, 0, 0.25);
+  --codeisa-shadow-elev: 0 14px 40px rgba(0, 0, 0, 0.45);
+  --codeisa-radius-sm: 8px;
+  --codeisa-radius-md: 12px;
+  --codeisa-radius-lg: 18px;
+  --codeisa-font-fa: "Vazirmatn", "Vazir", "IRANSans", system-ui, sans-serif;
+  --codeisa-font-en: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system,
+    "Inter", "Roboto", sans-serif;
+}
+
+html[data-codeisa-lang="fa"] body { font-family: var(--codeisa-font-fa); }
+html[data-codeisa-lang="en"] body { font-family: var(--codeisa-font-en); }
+
+/* Smooth scrolling + improved scrollbars (Win11 style) */
+* { scrollbar-width: thin; scrollbar-color: rgba(255,255,255,0.18) transparent; }
+*::-webkit-scrollbar { width: 10px; height: 10px; }
+*::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(255,255,255,0.18), rgba(255,255,255,0.08));
+  border-radius: 8px;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
+
+/* Acrylic-style card enhancement: applies to anything that already looks like a card */
+.card, [class*="card"], [class*="panel"], section > div[class*="bg-"] {
+  border-radius: var(--codeisa-radius-md);
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.card:hover, [class*="card"]:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--codeisa-shadow-elev);
+}
+
+/* Buttons */
+button, .btn, [role="button"] {
+  transition: transform .12s ease, box-shadow .12s ease, background-color .12s ease, opacity .12s ease;
+  border-radius: var(--codeisa-radius-sm);
+}
+button:hover, .btn:hover, [role="button"]:hover { transform: translateY(-1px); }
+button:active, .btn:active, [role="button"]:active { transform: translateY(0); opacity: .92; }
+button:focus-visible, .btn:focus-visible, [role="button"]:focus-visible {
+  outline: 2px solid var(--codeisa-accent);
+  outline-offset: 2px;
+}
+
+/* Inputs */
+input, select, textarea {
+  transition: border-color .12s ease, box-shadow .12s ease, background-color .12s ease;
+  border-radius: var(--codeisa-radius-sm);
+}
+input:focus, select:focus, textarea:focus {
+  box-shadow: 0 0 0 3px rgba(79, 140, 255, 0.25);
+  border-color: var(--codeisa-accent) !important;
+}
+
+/* Loading shimmer for empty containers */
+.codeisa-skeleton {
+  background: linear-gradient(90deg, rgba(255,255,255,0.04) 0%, rgba(255,255,255,0.12) 50%, rgba(255,255,255,0.04) 100%);
+  background-size: 200% 100%;
+  animation: codeisaShimmer 1.4s infinite;
+  border-radius: 8px;
+}
+@keyframes codeisaShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* Tooltips fade */
+[title]:hover { position: relative; }
+
+/* Window chrome respect: Tauri decorations on top */
+body { -webkit-user-select: none; user-select: none; }
+input, textarea, [contenteditable] { -webkit-user-select: text; user-select: text; }

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<title>Codeisa</title>
+<style>
+  :root { color-scheme: dark; }
+  html, body { margin:0; padding:0; height:100%; overflow:hidden;
+    background: radial-gradient(1200px 800px at 30% 20%, #1b1d4d 0%, #0a0a26 60%, #04041a 100%);
+    font-family: "Segoe UI Variable","Segoe UI", system-ui, sans-serif; color:#fff;
+  }
+  .wrap { display:flex; flex-direction:column; align-items:center; justify-content:center; height:100%; gap:24px; }
+  .logo {
+    width: 112px; height: 112px; border-radius: 28px;
+    background: linear-gradient(135deg, #4f8cff 0%, #8b5cf6 60%, #ec4899 100%);
+    display:flex; align-items:center; justify-content:center;
+    box-shadow: 0 20px 60px rgba(79,140,255,0.35), inset 0 0 60px rgba(255,255,255,0.08);
+    animation: float 3.6s ease-in-out infinite;
+  }
+  .logo svg { width: 64px; height: 64px; filter: drop-shadow(0 4px 16px rgba(0,0,0,0.4)); }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  h1 { font-size: 34px; margin: 0; letter-spacing: 1px;
+    background: linear-gradient(90deg, #fff 0%, #c7d2fe 100%); -webkit-background-clip: text;
+    background-clip: text; color: transparent; animation: fade 1.2s ease both; }
+  .tagline { opacity: 0.7; font-size: 13px; letter-spacing: 2px; text-transform: uppercase; animation: fade 1.6s ease both; }
+  .bar {
+    width: 260px; height: 4px; border-radius: 8px; background: rgba(255,255,255,0.08); overflow:hidden; position: relative;
+  }
+  .bar::after {
+    content:""; position:absolute; inset:0; width:40%;
+    background: linear-gradient(90deg, transparent, #4f8cff, #8b5cf6, transparent);
+    animation: slide 1.4s linear infinite;
+  }
+  @keyframes slide { 0%{transform:translateX(-100%);} 100%{transform:translateX(350%);} }
+  @keyframes fade { from { opacity:0; transform: translateY(6px);} to { opacity:1; transform:none; } }
+  .version { position:absolute; bottom:14px; right:18px; font-size:11px; opacity:0.5; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="logo">
+      <svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+        <path fill="#fff" d="M32 6 L56 20 V44 L32 58 L8 44 V20 Z" opacity=".18"/>
+        <path fill="#fff" d="M22 24 L32 18 L42 24 V36 L32 42 L22 36 Z"/>
+        <circle cx="32" cy="30" r="3.5" fill="#0a0a26"/>
+      </svg>
+    </div>
+    <h1>Codeisa</h1>
+    <div class="tagline">Premium Smart Tools</div>
+    <div class="bar" role="progressbar" aria-label="Loading"></div>
+  </div>
+  <div class="version">v1.0.0</div>
+  <script>
+    // Close splash and reveal main window once main is ready
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.__TAURI__?.event?.listen) {
+        window.__TAURI__.event.listen('codeisa://main-ready', async () => {
+          const { getCurrentWindow } = window.__TAURI__.window;
+          try {
+            const main = await window.__TAURI__.invoke('show_main_window');
+          } catch(e){}
+          try { await getCurrentWindow().close(); } catch(e){}
+        });
+      }
+      // Fallback: auto-dismiss after 4 seconds even if backend forgets
+      setTimeout(() => {
+        try {
+          window.__TAURI__?.invoke('show_main_window');
+          window.__TAURI__?.window.getCurrentWindow().close();
+        } catch(e){}
+      }, 4500);
+    });
+  </script>
+</body>
+</html>

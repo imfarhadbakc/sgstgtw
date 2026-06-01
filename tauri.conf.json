@@ -1,0 +1,96 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Codeisa",
+  "version": "1.0.0",
+  "identifier": "com.codeisa.app",
+  "build": {
+    "beforeBuildCommand": "npm run prebuild",
+    "beforeDevCommand": "npm run prebuild",
+    "frontendDist": "../src",
+    "devUrl": null
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "splash",
+        "title": "Codeisa",
+        "url": "splash.html",
+        "width": 460,
+        "height": 320,
+        "decorations": false,
+        "transparent": true,
+        "alwaysOnTop": true,
+        "center": true,
+        "resizable": false,
+        "skipTaskbar": false,
+        "visible": true
+      },
+      {
+        "label": "main",
+        "title": "Codeisa — Smart Daily Tools",
+        "url": "index.html",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 620,
+        "decorations": true,
+        "center": true,
+        "resizable": true,
+        "fullscreen": false,
+        "visible": false,
+        "shadow": true,
+        "titleBarStyle": "Visible"
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob: https: http:; img-src 'self' data: blob: https: http:; connect-src 'self' https: http: wss: ws: ipc: http://ipc.localhost; font-src 'self' data: https:; style-src 'self' 'unsafe-inline' https:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https:"
+    },
+    "trayIcon": {
+      "iconPath": "icons/icon.png",
+      "iconAsTemplate": false,
+      "tooltip": "Codeisa"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico",
+      "icons/icon.png"
+    ],
+    "publisher": "Codeisa",
+    "category": "Productivity",
+    "shortDescription": "Premium daily smart tools",
+    "longDescription": "Codeisa is a premium suite of daily utilities: crypto, weather, calendar (Persian/Gregorian/Hijri), unit converter, scientific calculator, health calculators, psychology tests, banking calculators, and Cloudflare IP scanner.",
+    "copyright": "© 2026 Codeisa",
+    "homepage": "https://codeisa.app",
+    "windows": {
+      "webviewInstallMode": { "type": "embedBootstrapper" },
+      "allowDowngrades": true,
+      "wix": {
+        "language": ["en-US", "fa-IR"],
+        "upgradeCode": "B7E2A0A1-0C9D-4F1E-9C7A-7F3E6B2C9D11"
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "installMode": "perMachine",
+        "languages": ["English", "Persian"],
+        "displayLanguageSelector": true,
+        "compression": "lzma"
+      }
+    }
+  },
+  "plugins": {
+    "updater": {
+      "active": false,
+      "endpoints": [
+        "https://updates.codeisa.app/latest.json"
+      ],
+      "dialog": true,
+      "pubkey": ""
+    }
+  }
+}

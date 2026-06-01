@@ -1,0 +1,76 @@
+name: Windows Release Build
+
+# Builds the Codeisa Tauri desktop app on a clean Windows runner and uploads
+# the portable EXE, NSIS setup.exe, and MSI installer as workflow artifacts.
+# Tag a release (e.g. `git tag v1.0.0 && git push --tags`) to also attach the
+# binaries to a GitHub Release.
+
+on:
+  push:
+    branches: [main, master]
+    tags:     ['v*.*.*']
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Windows (x64)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Rust (stable MSVC)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-msvc
+
+      - name: Cache Cargo registry & target
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: './src-tauri -> target'
+
+      - name: Install frontend dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Build (release) — EXE, NSIS, MSI
+        env:
+          # Speed up linker without weakening the binary
+          CARGO_PROFILE_RELEASE_LTO: 'thin'
+          CARGO_PROFILE_RELEASE_CODEGEN_UNITS: '4'
+        run: npx tauri build --bundles nsis,msi
+
+      - name: Stage artifacts
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          # Portable EXE
+          $exe = Get-ChildItem -Recurse -Path src-tauri\target\release -Filter codeisa.exe |
+                 Where-Object { $_.FullName -notmatch '\\deps\\|\\build\\' } | Select-Object -First 1
+          if ($exe) { Copy-Item $exe.FullName dist\Codeisa-Portable.exe }
+          # Installers
+          Get-ChildItem -Recurse -Path src-tauri\target\release\bundle -Include *-setup.exe,*.msi |
+            ForEach-Object { Copy-Item $_.FullName dist\ }
+          Get-ChildItem dist
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: codeisa-windows-x64
+          path: dist/*
+          if-no-files-found: error
+
+      - name: Attach to GitHub Release (on tag)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
